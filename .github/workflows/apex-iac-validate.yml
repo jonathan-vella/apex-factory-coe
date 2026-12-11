@@ -1,0 +1,54 @@
+name: APEX IaC Validation
+
+on:
+  pull_request:
+    paths:
+      - 'infra/**'
+      - 'agent-output/**'
+      - '.apex/**'
+      - '.github/workflows/apex-iac-validate.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-bicep:
+    name: Validate Bicep and APEX defaults
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Validate .apex/defaults.json
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f .apex/defaults.json ]]; then
+            python3 -c '
+          import json, sys
+          doc = json.load(open(".apex/defaults.json", encoding="utf-8"))
+          assert doc.get("schema_version") == "repo-defaults-v1", "Unexpected schema_version"
+          assert doc.get("iac_tool") in ("bicep", "terraform", "both"), "Unexpected iac_tool"
+          print(".apex/defaults.json OK")
+          '
+          fi
+
+      - name: Build Bicep templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find infra agent-output -name '*.bicep' 2>/dev/null || true)
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "No Bicep files found; skipping."
+            exit 0
+          fi
+          for f in "${files[@]}"; do
+            echo "Validating ${f}"
+            az bicep build --file "${f}" --stdout >/dev/null
+          done

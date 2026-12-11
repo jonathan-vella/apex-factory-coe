@@ -1,0 +1,10 @@
+{
+  "schema_version": "repo-defaults-v1",
+  "iac_tool": "bicep",
+  "default_region": "swedencentral",
+  "mandatory_tags": {
+    "environment": "dev",
+    "managedBy": "apex"
+  },
+  "policy_source_mode": "ask"
+}

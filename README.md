@@ -20,9 +20,9 @@
 
 ## What this repo is for
 
-This repo was created from the [`apex-accelerator`](https://github.com/jonathan-vella/apex-accelerator)
-template. It is where the CoE runs APEX steps 1–5 for the hackathon's landing-zone workload, passing every
-human gate and challenger review. It is not the hackathon kit and attendees don't work in it.
+This repository uses the [`apex@apex-plugins`](https://github.com/jonathan-vella/apex-plugins) Copilot plugin
+to run APEX steps 1–5 for the hackathon's landing-zone workload, passing every human gate and challenger
+review. It is not the hackathon kit and attendees don't work in it.
 
 ```mermaid
 flowchart LR
@@ -56,34 +56,36 @@ and backlog item [B09](https://github.com/jonathan-vella/apex-factory-hackathon/
 ## Repo layout
 
 ```text
-agent-output/university/   # APEX artifacts, challenger reviews and workflow state
-infra/bicep/university/    # Bicep produced by APEX step 5
-.github/                   # APEX agents, skills, instructions (upstream-managed)
-tools/                     # APEX scripts and MCP servers (upstream-managed)
+.apex/defaults.json                   # Repo-level APEX defaults (repo-defaults-v1)
+agent-output/university/              # APEX artifacts, challenger reviews and workflow state
+infra/bicep/university/               # Bicep produced by APEX step 5
+.github/workflows/apex-iac-validate.yml  # Read-only PR Bicep validation workflow
 ```
 
 ## Setup
 
-You need VS Code, GitHub Copilot, Docker Desktop (or Codespaces) and access to the hackathon build tenant.
+You need GitHub Copilot CLI (or VS Code with GitHub Copilot), Azure CLI (`az` + `bicep`), and access to the
+hackathon build tenant.
 
-1. Open the repo in the dev container (**Dev Containers: Reopen in Container**).
-2. Initialize once, then commit the result:
+1. Install the APEX plugin from the marketplace:
 
    ```bash
-   npm install
-   npm run init
-   npm run sync:workflows
+   copilot plugin marketplace add jonathan-vella/apex-plugins
+   copilot plugin install apex@apex-plugins
    ```
 
-3. Sign in with `az login` and run `npm run setup` if you want the governance baseline workflow. Otherwise
-   APEX's Governance step (3.5) discovers policy from your signed-in subscription.
+2. Run `/apex-onboard` in Copilot if you need to refresh repository defaults (`.apex/defaults.json`), Git
+   hooks, or optional governance baseline automation.
+
+3. Sign in with `az login` so APEX's Governance step (3.5) can discover Azure Policy from your signed-in
+   subscription.
 
 See the [APEX docs](https://apexops.pro/) for the full setup and the
 [prompt guide](https://apexops.pro/guides/prompt-guide/) for running each step.
 
 ## Running the workflow
 
-1. Select the **02-Requirements** agent (Step 1) and paste the whole of `archetype/BRIEF.md`. Answer every
+1. Select the **apex:requirements** agent (Step 1) and paste the whole of `archetype/BRIEF.md`. Answer every
    SKU question with the brief's pinned values, and confirm the existing vended spoke for networking.
 2. Continue through Steps 2–5, passing every human gate and challenger review.
 3. Commit, then hand the repo URL and commit SHA to the hackathon kit's B09 owner for packaging.
@@ -92,13 +94,19 @@ Don't run APEX Deploy (step 6) here. Deployment is validated from the kit's `arc
 
 ## Staying in sync with APEX
 
-`README.md`, `agent-output/`, `infra/bicep/` and `.github/workflows/` are yours and survive the weekly
-upstream sync. Everything else follows [APEX](https://github.com/jonathan-vella/apex). Before re-packaging the
-archetype after a sync, re-run the affected steps and record the new commit in the kit's `versions.md`.
+APEX agents, skills, instructions, and MCP tooling are delivered by `apex@apex-plugins` rather than synced
+into this repository. Update the plugin directly when new APEX releases ship:
 
 ```bash
-npm run validate:all
-bicep lint infra/bicep/university/main.bicep
+copilot plugin update apex@apex-plugins
+```
+
+Before re-packaging the archetype after updating, validate the Bicep templates and record the new commit in
+the kit's `versions.md`:
+
+```bash
+az bicep build --file infra/bicep/university/main.bicep --stdout >/dev/null
+az bicep lint --file infra/bicep/university/main.bicep
 ```
 
 ## License
