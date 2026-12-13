@@ -9,8 +9,7 @@ creative SKUs (App Service plan, VM, SQL, Cosmos, AKS pool, Redis, APIM,
 App Gateway, Storage replication) from `04-implementation-plan.md`
 prose. Each Bicep resource maps to a `services[].iac_logical_names.bicep`
 entry; per-environment overrides come from
-`services[].environment_overrides.{env}`. See
-[`.github/instructions/sku-manifest.instructions.md`](../../.github/instructions/sku-manifest.instructions.md).
+`services[].environment_overrides.{env}` (enforced by `apex@apex-plugins`).
 
 ## Authentication Prerequisites
 
@@ -76,7 +75,7 @@ infra/bicep/{project}/
 - **AVM-first**: Use `br/public:avm/res/{provider}/{resource}:{version}` for all resources that have an AVM module
 - **Unique suffix**: Generate `uniqueString(resourceGroup().id)` once in `main.bicep`, pass to all modules
 - **Tags**: Use the discovered policy contract, including casing. When no tag policy applies, use the
-  [canonical greenfield fallback](../../.github/copilot-instructions.md#required-tags-azure-policy-enforced).
+  mandatory tags from `.apex/defaults.json` and `apex@apex-plugins` defaults.
   `ManagedBy` is optional provenance, not a required tag.
 - **Parameters**: Use `@description()` decorator on every parameter
 - **Security**: TLS 1.2, HTTPS-only, managed identity, no public blob access, Azure AD-only SQL auth

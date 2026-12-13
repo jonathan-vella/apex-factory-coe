@@ -9,8 +9,7 @@ creative SKUs (App Service plan, VM, SQL, Cosmos, AKS pool, Redis, APIM,
 App Gateway, Storage replication) from `04-implementation-plan.md`
 prose. Each Terraform resource maps to a
 `services[].iac_logical_names.terraform` entry; per-environment overrides
-come from `services[].environment_overrides.{env}`. See
-[`.github/instructions/sku-manifest.instructions.md`](../../.github/instructions/sku-manifest.instructions.md).
+come from `services[].environment_overrides.{env}` (enforced by `apex@apex-plugins`).
 
 ## Build Commands
 
@@ -22,9 +21,6 @@ terraform fmt -check -recursive infra/terraform/
 cd infra/terraform/{project}
 terraform init -backend=false
 terraform validate
-
-# Full suite (all projects)
-npm run validate:terraform
 
 # Deploy with azd (preferred — when azure.yaml exists)
 cd infra/terraform/{project}
@@ -70,7 +66,7 @@ infra/terraform/{project}/
 - **Backend**: Azure Storage Account
 - **Unique suffix**: `random_string` resource (4 chars, lowercase, `special = false`, `upper = false`)
 - **Tags**: Use the discovered policy contract, including casing. When no tag policy applies, use the
-  [canonical greenfield fallback](../../.github/copilot-instructions.md#required-tags-azure-policy-enforced).
+  mandatory tags from `.apex/defaults.json` and `apex@apex-plugins` defaults.
   `ManagedBy` is optional provenance, not a required tag.
 - **Variables**: Every variable must have a `description` and a `type`; use `validation` blocks where appropriate
 - **Security**: TLS 1.2, HTTPS-only, managed identity, no public blob access, Azure AD-only SQL auth

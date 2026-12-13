@@ -36,8 +36,9 @@ flowchart LR
 2. **Build.** APEX runs Requirements → Architecture → Design → Governance → IaC Plan → Bicep code here.
 3. **Package.** The finished project (`agent-output/university/`, `infra/bicep/university/`) is copied into the
    kit's `archetype/` folder, pinned to this repo's commit.
-4. **Deploy.** At the event, each member copies `archetype/` into their own APEX repo and runs only APEX Deploy
-   and As-Built, supplying a tenant ID, subscription ID and unique suffix.
+4. **Deploy.** At the event, each member copies `archetype/` into their own APEX repo, deploys with standalone
+   `azd provision` (supplying a tenant ID, subscription ID, and unique suffix), and runs Step 7 evidence-led
+   through `APEX` (`/apex-resume` -> `apex:as-built`).
 
 ## The archetype
 
@@ -74,10 +75,12 @@ hackathon build tenant.
    copilot plugin install apex@apex-plugins
    ```
 
-2. Run `/apex-onboard` in Copilot if you need to refresh repository defaults (`.apex/defaults.json`), Git
-   hooks, or optional governance baseline automation.
+2. Run `/apex-health` in Copilot to verify the plugin runtime, Azure CLI, and MCP servers are ready.
 
-3. Sign in with `az login` so APEX's Governance step (3.5) can discover Azure Policy from your signed-in
+3. Run `/apex-onboard` if you need to refresh repository defaults (`.apex/defaults.json`), Git hooks, or
+   optional governance baseline automation.
+
+4. Sign in with `az login` so APEX's Governance step (3.5) can discover Azure Policy from your signed-in
    subscription.
 
 See the [APEX docs](https://apexops.pro/) for the full setup and the
@@ -85,12 +88,14 @@ See the [APEX docs](https://apexops.pro/) for the full setup and the
 
 ## Running the workflow
 
-1. Select the **apex:requirements** agent (Step 1) and paste the whole of `archetype/BRIEF.md`. Answer every
-   SKU question with the brief's pinned values, and confirm the existing vended spoke for networking.
-2. Continue through Steps 2–5, passing every human gate and challenger review.
+1. Start a new run with `/apex-start` (or select the **APEX** agent) and paste the whole of
+   `archetype/BRIEF.md`. Answer every SKU question with the brief's pinned values, and confirm the existing
+   vended spoke for networking.
+2. Use `/apex-resume` to continue through Steps 2–5, passing every human gate and challenger review.
 3. Commit, then hand the repo URL and commit SHA to the hackathon kit's B09 owner for packaging.
 
-Don't run APEX Deploy (step 6) here. Deployment is validated from the kit's `archetype/` copy.
+Don't run deployment here. Members validate deployment from the kit's `archetype/` copy with standalone
+`azd provision`, then run Step 7 evidence-led through `APEX` (`/apex-resume` -> `apex:as-built`).
 
 ## Staying in sync with APEX
 
